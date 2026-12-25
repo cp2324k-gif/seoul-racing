@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>서울 레이싱 내려받기</title>
+<meta name="description" content="밤의 강남에서 친구들과 같이 달리는 레이싱 게임">
+<meta property="og:title" content="서울 레이싱">
+<meta property="og:description" content="밤의 강남에서 친구들과 같이 달리는 레이싱 게임">
+<style>
+:root{--bg:#0b0d12;--ink:#f2efe8;--dim:#a9acb6;--line:#262a35;--gold:#f2b84b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+.hero{position:relative;overflow:hidden}
+.hero img{border-radius:0;height:clamp(230px,56vw,680px);object-fit:cover;object-position:72% 50%}
+.hero::after{content:"";position:absolute;inset:auto 0 0;height:0;pointer-events:none}
+.wrap{width:100%;max-width:960px;margin:0 auto;padding:0 20px}
+.hero .wrap{padding-top:24px;padding-bottom:44px}
+@media(min-width:760px){.hero .wrap{position:absolute;left:0;right:0;bottom:0;z-index:1;padding-bottom:56px}.hero::after{height:100%;background:linear-gradient(90deg,rgba(11,13,18,.85),rgba(11,13,18,0) 62%),linear-gradient(0deg,var(--bg),rgba(11,13,18,0) 30%)}}
+h1{font-size:clamp(44px,10vw,84px);line-height:1.1;margin:0;letter-spacing:-.03em}
+.hero p{margin:12px 0 26px;font-size:20px}
+.get{display:inline-block;background:var(--gold);color:#17120a;font-weight:700;font-size:20px;padding:15px 30px;border-radius:6px;text-decoration:none}
+.get:hover{background:#ffcb66}
+.get:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.size{color:var(--dim);font-size:15px;margin-top:12px}
+section{padding:44px 0;border-top:1px solid var(--line)}
+h2{font-size:27px;margin:0 0 16px;letter-spacing:-.02em}
+ol,ul{margin:0;padding-left:1.3em}li{margin:8px 0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;margin-top:24px}
+img{width:100%;display:block;border-radius:6px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 24px;margin:0}
+dt{font-weight:700;color:var(--gold)}dd{margin:0}
+.note{color:var(--dim);font-size:15px}
+footer{border-top:1px solid var(--line);padding:26px 0 50px;color:var(--dim);font-size:14px}
+</style>
+</head>
+<body>
+<header class="hero"><img src="drive.jpg" alt="밤길에 선 주황색 스포츠카"><div class="wrap">
+<h1>서울 레이싱</h1>
+<p>밤의 강남, 친구들과 같이 달리는 한판</p>
+<a class="get" href="https://github.com/cp2324k-gif/seoul-racing/releases/latest/download/SeoulRacing_friends.zip">게임 내려받기</a>
+<div class="size">윈도우용 압축 파일, 약 854MB. 휴대폰과 맥에서는 되지 않습니다.</div>
+</div></header>
+<section><div class="wrap">
+<h2>켜는 방법</h2>
+<ol>
+<li>내려받은 파일을 오른쪽 클릭하고 <b>압축 풀기</b>를 누릅니다.</li>
+<li>푼 폴더에서 <b>SeoulRacing.exe</b>를 더블클릭합니다.</li>
+<li>파란 "PC 보호" 창은 개인이 만든 프로그램이라 나올 수 있습니다. 보낸 사람을 확인했다면 <b>추가 정보 → 실행</b>을 누릅니다.</li>
+</ol>
+</div></section>
+<section><div class="wrap">
+<h2>같이 달리는 방법</h2>
+<ol>
+<li>메뉴의 <b>방식</b>에서 <b>같이 달리기</b>를 고르고 시작합니다.</li>
+<li>접속한 사람끼리 자동으로 모입니다. 한 방에 8명까지입니다.</li>
+<li>방을 연 사람이 <b>Enter</b>를 누르면 5초 뒤 함께 출발합니다.</li>
+</ol>
+<p class="note">"서버를 깨우는 중"이 나오면 1분쯤 기다려 주세요.</p>
+<div class="two"><img src="sky.jpg" alt="하늘에서 본 밤의 강남과 코스" loading="lazy"><img src="menu.jpg" alt="차와 맵을 고르는 메뉴" loading="lazy"></div>
+</div></section>
+<section><div class="wrap">
+<h2>조작</h2>
+<dl><dt>W A S D</dt><dd>운전</dd><dt>Shift</dt><dd>부스트</dd><dt>Space</dt><dd>드리프트</dd><dt>Tab</dt><dd>카메라 바꾸기</dd><dt>M</dt><dd>도시를 하늘에서 보기</dd><dt>Backspace</dt><dd>도로로 돌아가기</dd><dt>Esc</dt><dd>메뉴</dd></dl>
+</div></section>
+<footer><div class="wrap">지도 자료 © <a style="color:inherit" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). 나오는 차와 상표는 모두 지어낸 것이며 실제 차나 회사와 관계가 없습니다.</div></footer>
+</body>
+</html>
