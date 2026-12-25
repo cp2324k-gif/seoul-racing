@@ -1,28 +1,30 @@
 // 심야 대결: 밤거리에서 라이벌에게 전조등을 번쩍여 붙는다. 뒤처지면 기력이 줄고 0이 되면 진다. 이긴 돈은 가방에 들어가고 차고에 가야 내 돈이 된다
 // PC 게임(duel_text, chase_text, thrill_text)의 규칙과 숫자를 쓴다. 상태: 0 찾기, 1 대결 직전, 2 대결, 3 결과
-import { PLACES, STAKE, FEE } from "./garage.js";
-export const FOES = [["새벽배송", 1, .77, .90, 200], ["은빛여우", 0, .85, 1.05, 300], ["유리구두", 2, .89, 1.15, 400], ["테헤란 유령", 3, .93, 1.27, 550], ["마지막 신호", 4, .95, 1.36, 800]];
+import { PLACES, STAKE, FEE } from "./garage.js?v=1226b";
+import { Arms } from "./arms.js?v=1226b";
+export const FOES = [["새벽배송", 1, .77, .90, 200], ["은빛여우", 0, .85, 1.05, 300], ["유리구두", 2, .89, 1.15, 400], ["테헤란 유령", 3, .93, 1.27, 550], ["마지막 신호", 4, .965, 1.36, 800]];
 const LINES = [["배송 끝났는데, 한 바퀴 뛸래?", "먼저 갑니다. 수고하세요!", "어, 벌써 왔어?", "오늘 물량이 이 정도야.", "졌네. 다음 배송지나 가야겠다."], ["이 시간에 나온 걸 보니 심심했구나.", "꼬리만 보고 따라와.", "제법인데?", "여우를 쫓는 건 백 년은 일러.", "꼬리를 밟힐 줄이야."], ["열두 시 넘었어. 돌아갈 생각 없지?", "깨지기 싫으면 비켜.", "흠집 내지 마!", "신발값은 네가 내는 거야.", "유리가 먼저 깨졌네."], ["테헤란로는 밤에 내 거다.", "안 보이지? 그래서 유령이야.", "내가 보인다고?", "헛것을 쫓았구나.", "처음이야. 나를 잡은 사람은."], ["초록불은 한 번뿐이다.", "이미 늦었어.", "그래, 이래야 재미있지.", "신호는 끝났다.", "이제 이 거리는 네 거다."]];
 const COLORS = [[.05, .55, .38], [.16, .03, .42], [.62, .02, .16], [.28, .62, .02], [.012, .012, .016]], GLOW = [[.1, 1, .7], [.55, .15, 1], [1, .08, .35], [.5, 1, .1], [1, .03, .05]];
 const HEAT_PAY = 15, HEAT_MAX = 5, NEAR = 13, AWAY = 150, FAR = 320, AWAY_T = 4, SLOW = 14, GATE_R = 18, GATE_V = 17, GATE_COP = 60, LAST = 25, START = 2.05, ORBIT = 4.8, GOLD = 80;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, KMAX = 99;
 export class Night {
-  constructor(x) { this.x = x; this.on = false } // x: S, me, G(소리), g(차고), T(), cars(), map(), say, spawn, kick, slow, R()
+  constructor(x) { this.x = x; this.on = false; this.arms = new Arms(this) } // x: S, me, G(소리), g(차고), T(), cars(), map(), say, spawn, kick, slow, R()
   get r() { return this.rung % 5 }
-  start() { const g = this.x.g; Object.assign(this, { on: true, state: 0, t: 0, hp: 100, foeHp: 100, heat: 0, streak: 0, cop: null, copT: 0, nab: 0, away: 0, clock: 0, flash: 0, talk: "", talkT: 0, hurtT: 0, foeHurtT: 0, passT: 0, slamT: 0, last: false, staked: false, towed: false, show: false, gold: null, goldW: 15, startAt: 0, was: 0, warnT: 0, rung: g.d.rung, gap: -55, hits: 0, wins: 0, shot: 0 }); this.next(55) }
-  stop() { if (!this.on) return 0; const d = this.x.g.d, bag = d.bag, half = Math.floor(bag / 2); if (this.staked && (this.state === 1 || this.state === 2)) this.x.g.mark(this.x.me.kind, "lock", 1); d.money += half; d.bag = 0; this.x.g.save(); this.on = false; this.x.G.siren(0); this.x.G.music(""); return half }
+  start() { const g = this.x.g; Object.assign(this, { on: true, state: 0, t: 0, hp: 100, foeHp: 100, heat: 0, streak: 0, cop: null, copT: 0, nab: 0, away: 0, clock: 0, flash: 0, talk: "", talkT: 0, hurtT: 0, foeHurtT: 0, passT: 0, slamT: 0, last: false, staked: false, towed: false, show: false, gold: null, goldW: 15, startAt: 0, was: 0, warnT: 0, rung: g.d.rung, gap: -55, hits: 0, wins: 0, shot: 0 }); this.arms.start(); this.next(55) }
+  stop() { if (!this.on) return 0; const d = this.x.g.d, bag = d.bag, half = Math.floor(bag / 2); if (this.staked && (this.state === 1 || this.state === 2)) this.x.g.mark(this.x.me.kind, "lock", 1); d.money += half; d.bag = 0; this.x.g.save(); this.on = false; this.arms.start(); this.x.G.siren(0); this.x.G.music(""); return half }
   themed(k) { return this.x.g.theme === k }
   speak(w, t) { this.name = FOES[this.r][0]; this.talk = LINES[this.r][w]; this.talkT = t }
   quest(k, n = 1) { const s = this.x.g.quest(k, n); if (s) this.x.note(s) }
   next(ahead) {
-    const { S, me, T, spawn } = this.x, k = this.r, f = FOES[k]; this.state = 0; this.t = 0; this.met = false; const s = me.s + ahead / 3, c = spawn(f[1], s, T().at(T().off, s)); Object.assign(c, { v: 15, lane: 0, foe: 1, paint: COLORS[k], glow: GLOW[k], name: f[0], skill: Math.min(1.02, f[2] + (this.themed(4) ? .03 : 0) + .02 * Math.floor(this.rung / 5)), pow: f[3] + .06 * Math.floor(this.rung / 5) }); c.plan = () => this.foeV(c); this.foe = c; S.foes = this.cop ? [c, this.cop] : [c]; this.x.G.music("calm")
+    const { S, me, T, spawn } = this.x, k = this.r, f = FOES[k]; this.state = 0; this.t = 0; this.met = false; this.arms.drop(this.foe); this.arms.wait = 8; const s = me.s + ahead / 3, c = spawn(f[1], s, T().at(T().off, s)); Object.assign(c, { v: 15, lane: 0, foe: 1, paint: COLORS[k], glow: GLOW[k], name: f[0], skill: Math.min(1.02, f[2] + (this.themed(4) ? .03 : 0) + .02 * Math.floor(this.rung / 5)), pow: f[3] + .06 * Math.floor(this.rung / 5) }); c.plan = () => this.foeV(c); this.foe = c; S.foes = this.cop ? [c, this.cop] : [c]; this.x.G.music("calm")
   }
   mark() { return this.x.S.sky === 2 ? .9 : 1 }
   foeV(c) { // 라이벌이 낼 빠르기
+    if (c.stun > 0) return c.v;
     const { me, T } = this.x, g = this.gap, top = T().at(T().speed, c.s + c.v * .12) * this.mark(); if (this.state === 0) return Math.min(top, clamp(22 + .14 * g, 4, 19)); if (this.state === 1) return Math.min(top, clamp(me.v + (g > -12 ? 3 : -3), 9, 33)); if (this.state === 3) return Math.min(top, this.won ? 9 : 30);
     const n = Math.min(4, this.rung), ease = clamp(1 + .0015 * g, .78 + .02 * n, 1.05), far = 25 + 14 * n, cap = g < -far ? Math.max(13, me.v + 1.5 - .14 * (-g - far)) : 999; return Math.min(top * c.skill * ease * K_FOE, cap)
   }
-  copV(c) { const { me, T } = this.x, g = this.copGap, top = T().at(T().speed, c.s + c.v * .12) * this.mark(); return Math.min(top * (.94 + .02 * this.heat) * K_COP + (g > 45 ? 1.5 + .5 * this.heat : 0), Math.max(0, me.v + clamp(.3 * (g - 7.5), -6, 14))) }
+  copV(c) { if (c.stun > 0) return c.v; const { me, T } = this.x, g = this.copGap, top = T().at(T().speed, c.s + c.v * .12) * this.mark(); return Math.min(top * (.94 + .02 * this.heat) * K_COP + (g > 45 ? 1.5 + .5 * this.heat : 0), Math.max(0, me.v + clamp(.3 * (g - 7.5), -6, 14))) }
   reward() { const g = this.x.g, b = FOES[this.r][4] + 200 * Math.floor(this.rung / 5), s = b + Math.floor(b * Math.min(this.streak, 5) / 10) + Math.floor(b * HEAT_PAY * this.heat / 100); return Math.floor(s * (100 + 10 * g.taken(this.x.map()) + (this.themed(0) ? 50 : 0) + (this.themed(4) ? 100 : 0) + (this.staked ? 200 : 0)) / 100) }
   near() { return this.gap > -80 && this.gap < 40 }
   canStake() { const g = this.x.g; return g.d.fame >= STAKE && [0, 1, 2, 3, 4].filter(c => !g.locked(c)).length > 1 }
@@ -31,7 +33,7 @@ export class Night {
     this.staked = !!stake; if (stake) { this.name = FOES[this.r][0]; this.talk = "차를 걸겠다고? 후회하지 마라."; this.talkT = 4 } this.state = 1; this.t = 0; this.startAt = 0
   }
   strike(points) { if (this.state !== 2) return; this.foeHp -= clamp(points * .012, 1, 9) * (this.last ? 1.5 : 1) * (this.themed(6) ? 1.5 : 1); this.hits++; this.shot = .35; this.x.G.beep(330, .14, .12) }
-  hurt() { if (this.state !== 2 || this.hurtT > 0) return; this.hp -= 6; this.hurtT = 1.5 }
+  hurt() { if (this.state !== 2 || this.hurtT > 0) return; if (this.arms.block()) { this.hurtT = .6; return } this.hp -= 6; this.hurtT = 1.5 }
   slam() { // 옆이나 뒤에서 들이받으면 내 잘못이 아니라 기술이다
     if (this.state !== 2 || this.gap > 3.5) return false; if (this.slamT > 0) return true; this.slamT = 1.6; this.strike(760); this.x.kick(.5); this.x.say("들이받기!", "", 1); this.quest(6); return true }
   // ---------- 한 걸음 ----------
@@ -42,7 +44,7 @@ export class Night {
       if (this.t < .15) this.startAt = 0; if (press && !this.was && !this.startAt) this.startAt = Math.max(.01, this.t); this.was = press; if (this.t > 2.4) {
         Object.assign(this, { state: 2, t: 0, front: g > 0, passT: 0, hp: 100, foeHp: 100, low: 100, last: false, hits: 0, passes: 0 }); G.beep(1040, .4, .2); G.music("fight"); this.x.kick(.3); if (this.startAt >= START) { me.turbo = 1.1; me.fuel = Math.min(1, me.fuel + .1); say("딱 맞춘 출발!", "", 1.2) } else say("대결!", this.rung < 2 ? "앞서면 상대 기력이, 뒤처지면 내 기력이 준다" : "", this.rung < 2 ? 3 : 1.2) }
     } else if (this.state === 2) this.battle(dt); else { if (this.show && this.t > ORBIT + .4) this.show = false; if (this.t > 6) { if (this.towed) this.x.leave(); else this.next(55) } }
-    if (this.on) { this.chase(dt); this.gate(); this.golden(dt) }
+    if (this.on) { this.chase(dt); this.gate(); this.golden(dt); this.arms.tick(dt) }
   }
   battle(dt) {
     const { me, G, say } = this.x, g = this.gap, d = dt * Math.min(4, .8 + .035 * Math.abs(g)); if (this.t > 3 && Math.abs(g) > 4) { if (g > 0) this.foeHp -= d; else this.hp -= d } this.low = Math.min(this.low, this.hp);
@@ -66,7 +68,7 @@ export class Night {
     if (this.nab >= 100) { this.sum = d.bag; d.bag = 0; this.heat = 0; this.streak = 0; this.staked = false; this.sendOff(); G.beep(160, .7, .22); say("검거!", this.sum ? `가방 ${this.sum}만원을 빼앗겼다` : "다음에는 더 멀리 달아나라", 4); this.x.kick(.6); if (this.state === 1 || this.state === 2) { this.draft = false; this.next(55) } g.save() }
     else if (this.away > AWAY_T || Math.abs(q) > FAR) { this.sum = Math.floor(d.bag * (this.themed(2) ? 3 : 1) / 10); d.bag += this.sum; this.copT = 45 - 4 * this.heat; this.sendOff(); G.fanfare(); say("따돌렸다!", this.sum ? `가방 +${this.sum}만원` : "", 3); this.quest(3); g.save() }
   }
-  sendOff() { this.cop = null; this.nab = 0; this.x.S.foes = [this.foe]; this.x.G.siren(0) }
+  sendOff() { this.arms.drop(this.cop); this.cop = null; this.nab = 0; this.x.S.foes = [this.foe]; this.x.G.siren(0) }
   gate() { // 차고: 천천히 들어가면 가방의 돈이 내 돈이 된다
     const { me, T, map, g, say, G } = this.x, n = T().n, at = ((me.s % n) + n) % n; let best = 1e9; for (const k of PLACES[map()].gate) { let q = (k - at) * 3; if (q < -20) q += n * 3; if (q < best) { best = q; this.gateS = me.s + q / 3 } } this.gateGap = best; const d = g.d; if (Math.abs(best) > GATE_R || (!d.bag && !this.heat) || this.show || this.state === 1 || this.state === 2) return;
     if (this.cop && this.copGap < GATE_COP) { say("경찰이 보고 있다!", "먼저 따돌려라", .6); return } if (me.v > GATE_V) { say("너무 빠르다", "브레이크로 시속 60km 아래로", .6); return }
@@ -78,4 +80,4 @@ export class Night {
   }
 }
 // 휴대폰판은 굽은 길의 속도를 도와주므로 상대도 그만큼 빠르게 맞춘다(시험으로 정한 값)
-export let K_FOE = 1.10, K_COP = .80, K_NAB = 1; export const tuneNight = (a, b, c = 1) => { K_FOE = a; K_COP = b; K_NAB = c };
+export let K_FOE = 1.12, K_COP = .83, K_NAB = 1; export const tuneNight = (a, b, c = 1) => { K_FOE = a; K_COP = b; K_NAB = c };

@@ -1,5 +1,5 @@
 // WebGL2로 그린다: 젖은 길에 비친 모습 -> 도시 -> 번지는 빛
-import { K, leaves } from "./city.js";
+import { K, leaves } from "./city.js?v=1226b";
 const COMMON = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
 uniform mat4 uVP; uniform vec3 uCam; uniform float uTime, uDay, uRain, uFog; uniform vec4 uHead, uMap; uniform float uHeadOn; uniform sampler2D uLamp;

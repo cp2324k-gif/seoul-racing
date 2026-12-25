@@ -15,6 +15,7 @@ const QUESTS = [["대결 3번 이기기", 3, 300], ["드리프트 터보 12번",
 export const PLACES = { // 차고 셋과 라이벌이 차지한 구역 다섯(여섯째는 출발한 길로 돌아온 것)
   gangnam: { gate: [1124, 3300, 5610], zone: [[0, "영동대로"], [392, "도산대로"], [1946, "올림픽대로"], [4589, "송파대로"], [5269, "백제고분로"], [6451, "영동대로"]] }, bucheon: { gate: [868, 3091, 5027], zone: [[0, "길주로"], [341, "송내대로"], [985, "부일로"], [2192, "소사로"], [4222, "봉오대로"], [5928, "길주로"]] },
   dosim: { gate: [815, 2548, 4037], zone: [[0, "세종대로"], [582, "한강대로"], [1374, "이태원로"], [2621, "장충단로"], [3576, "율곡로"], [4695, "세종대로"]] }, songdo: { gate: [897, 2128, 3858], zone: [[0, "인천타워대로 북쪽"], [1131, "송도국제대로"], [2028, "아암대로"], [3484, "국제항만대로"], [3813, "인천타워대로 남쪽"]] } };
+export const GEAR = { emp: ["전자파", "한 단계마다 8m 더 멀리 닿고 0.3초 더 길게 끈다"], shield: ["방패", "한 단계마다 더 오래 버티고 되받아치는 힘이 세진다"] }, GEAR_COST = [0, 300, 700, 1200];
 const TRAPS = [207, 230, 250, 270, 288], TROPHIES = [[4, 6], [5, 6], [4, 7], [5, 7]];
 export class Garage {
   constructor(read, keep, today) {
@@ -36,7 +37,8 @@ export class Garage {
     const [p, st] = this.tag(c, i, o), d = this.d; if (st === 2) return [0, i < 3 ? "끝까지 올렸다" : "이미 달고 있다"]; if (st === 0 && p === WON) return [0, "심야 대결에서 차를 걸고 이기면 얻는다"]; if (st === 0 && d.money < p) return [0, "돈이 모자란다. " + (p - d.money) + "만원 더"];
     if (st === 0) { d.money -= p; if (i > 2) this.mark(c, KEYS[i] + "Own", this.car(c, KEYS[i] + "Own") | 1 << o) } this.mark(c, KEYS[i], i < 3 ? this.car(c, KEYS[i]) + 1 : o); this.save(); return [1, i < 3 ? `${NAMES[i]} ${this.car(c, KEYS[i])}단계!` : OPTS[i][o][0] + " 장착!"]
   }
-  worth(c) { let s = 0; for (let i = 0; i < 3; i++) for (let j = 1; j <= this.car(c, KEYS[i]); j++) s += COST[i][j]; for (let i = 3; i < 6; i++) for (let j = 1; j < 8; j++) if (this.owned(c, i, j) && COST[i][j] < WON) s += COST[i][j]; return s }
+  arm(c, k) { const l = this.car(c, k), p = GEAR_COST[l + 1]; if (!p) return [0, "끝까지 올렸다"]; if (this.d.money < p) return [0, "돈이 모자란다. " + (p - this.d.money) + "만원 더"]; this.d.money -= p; this.mark(c, k, l + 1); this.save(); return [1, `${GEAR[k][0]} ${l + 1}단계!`] }
+  worth(c) { let s = 0; for (const k in GEAR) for (let j = 1; j <= this.car(c, k); j++) s += GEAR_COST[j]; for (let i = 0; i < 3; i++) for (let j = 1; j <= this.car(c, KEYS[i]); j++) s += COST[i][j]; for (let i = 3; i < 6; i++) for (let j = 1; j < 8; j++) if (this.owned(c, i, j) && COST[i][j] < WON) s += COST[i][j]; return s }
   trophy(c) { for (const [i, o] of TROPHIES) if (!this.owned(c, i, o)) { this.mark(c, KEYS[i] + "Own", this.car(c, KEYS[i] + "Own") | 1 << o); return NAMES[i] + " " + OPTS[i][o][0] } return "" }
   locked(c) { return this.car(c, "lock") === 1 }
   redeem(c) { if (this.d.money < FEE) return [0, "돈이 모자란다. 다른 차로 벌어 와라"]; this.d.money -= FEE; this.mark(c, "lock", 0); this.save(); return [1, "차를 찾아왔다!"] }
