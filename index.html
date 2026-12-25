@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>서울 레이싱 내려받기</title>
+<title>서울 레이싱</title>
 <meta name="description" content="밤의 강남에서 친구들과 같이 달리는 레이싱 게임">
 <meta property="og:title" content="서울 레이싱">
 <meta property="og:description" content="밤의 강남에서 친구들과 같이 달리는 레이싱 게임">
@@ -20,6 +20,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Malgun Gothic
 h1{font-size:clamp(44px,10vw,84px);line-height:1.1;margin:0;letter-spacing:-.03em}
 .hero p{margin:12px 0 26px;font-size:20px}
 .get{display:inline-block;background:var(--gold);color:#17120a;font-weight:700;font-size:20px;padding:15px 30px;border-radius:6px;text-decoration:none}
+.go{display:flex;flex-wrap:wrap;gap:12px}
+.go .play{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--gold)}.go .play:hover{background:rgba(242,184,75,.18)}.go .pc{order:-1}
+@media(pointer:coarse){.go .play{background:var(--gold);color:#17120a;box-shadow:none}.go .pc{order:1;background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}.where{display:none}}
+.where{margin-top:12px;max-width:520px;font-size:15px;color:var(--ink)}.where summary{cursor:pointer;color:var(--gold);font-weight:700}.where[open]{background:rgba(11,13,18,.88);padding:12px 16px;border-radius:6px}.where li{margin:4px 0}
 .get:hover{background:#ffcb66}
 .get:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .size{color:var(--dim);font-size:15px;margin-top:12px}
@@ -38,11 +42,16 @@ footer{border-top:1px solid var(--line);padding:26px 0 50px;color:var(--dim);fon
 <header class="hero"><img src="drive.jpg" alt="밤길에 선 주황색 스포츠카"><div class="wrap">
 <h1>서울 레이싱</h1>
 <p>밤의 강남, 친구들과 같이 달리는 한판</p>
-<a class="get" href="https://github.com/cp2324k-gif/seoul-racing/releases/latest/download/SeoulRacing_friends.zip">게임 내려받기</a>
-<div class="size">윈도우용 압축 파일, 약 854MB. 휴대폰과 맥에서는 되지 않습니다.</div>
+<div class="go"><a class="get play" href="play/">휴대폰으로 바로 하기</a><a class="get pc" href="https://github.com/cp2324k-gif/seoul-racing/releases/latest/download/SeoulRacing_friends.zip">PC판 내려받기</a></div>
+<div class="size">휴대폰은 설치 없이 바로 열립니다. 처음에 약 6MB를 받습니다.<br>PC판은 윈도우용 압축 파일이고 약 854MB입니다.</div>
+<details class="where"><summary>저장할 곳을 직접 고르려면</summary><ol>
+<li><b>PC판 내려받기</b> 단추를 <b>오른쪽 클릭</b>합니다.</li>
+<li><b>다른 이름으로 링크 저장</b>을 누릅니다. 엣지에서는 <b>(으)로 링크 저장</b>입니다.</li>
+<li>창이 뜨면 원하는 폴더를 고르고 <b>저장</b>을 누릅니다.</li></ol>
+그냥 누르면 브라우저가 정해 둔 곳에 저장되고, 보통은 <b>다운로드</b> 폴더입니다. 받은 뒤 <b>Ctrl + J</b>를 누르면 찾을 수 있습니다.</details>
 </div></header>
 <section><div class="wrap">
-<h2>켜는 방법</h2>
+<h2>PC판 켜는 방법</h2>
 <ol>
 <li>내려받은 파일을 오른쪽 클릭하고 <b>압축 풀기</b>를 누릅니다.</li>
 <li>푼 폴더에서 <b>SeoulRacing.exe</b>를 더블클릭합니다.</li>
@@ -54,13 +63,14 @@ footer{border-top:1px solid var(--line);padding:26px 0 50px;color:var(--dim);fon
 <ol>
 <li>메뉴의 <b>방식</b>에서 <b>같이 달리기</b>를 고르고 시작합니다.</li>
 <li>접속한 사람끼리 자동으로 모입니다. 한 방에 8명까지입니다.</li>
-<li>방을 연 사람이 <b>Enter</b>를 누르면 5초 뒤 함께 출발합니다.</li>
+<li>휴대폰과 PC가 같은 방에서 만납니다. 휴대폰에서는 <b>같이 달리기</b> 단추를 누릅니다.</li>
+<li>방을 연 사람이 <b>Enter</b>를 누르면(휴대폰은 <b>출발</b> 단추) 5초 뒤 함께 출발합니다.</li>
 </ol>
 <p class="note">"서버를 깨우는 중"이 나오면 1분쯤 기다려 주세요.</p>
 <div class="two"><img src="sky.jpg" alt="하늘에서 본 밤의 강남과 코스" loading="lazy"><img src="menu.jpg" alt="차와 맵을 고르는 메뉴" loading="lazy"></div>
 </div></section>
 <section><div class="wrap">
-<h2>조작</h2>
+<h2>PC판 조작</h2>
 <dl><dt>W A S D</dt><dd>운전</dd><dt>Shift</dt><dd>부스트</dd><dt>Space</dt><dd>드리프트</dd><dt>Tab</dt><dd>카메라 바꾸기</dd><dt>M</dt><dd>도시를 하늘에서 보기</dd><dt>Backspace</dt><dd>도로로 돌아가기</dd><dt>Esc</dt><dd>메뉴</dd></dl>
 </div></section>
 <footer><div class="wrap">지도 자료 © <a style="color:inherit" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). 나오는 차와 상표는 모두 지어낸 것이며 실제 차나 회사와 관계가 없습니다.</div></footer>
