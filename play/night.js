@@ -1,8 +1,8 @@
 // 심야 대결: 밤거리에서 라이벌에게 전조등을 번쩍여 붙는다. 뒤처지면 기력이 줄고 0이 되면 진다. 이긴 돈은 가방에 들어가고 차고에 가야 내 돈이 된다
 // PC 게임(duel_text, chase_text, thrill_text)의 규칙과 숫자를 쓴다. 상태: 0 찾기, 1 대결 직전, 2 대결, 3 결과
-import { PLACES, STAKE, FEE } from "./garage.js?v=1226b";
-import { Arms } from "./arms.js?v=1226b";
-export const FOES = [["새벽배송", 1, .77, .90, 200], ["은빛여우", 0, .85, 1.05, 300], ["유리구두", 2, .89, 1.15, 400], ["테헤란 유령", 3, .93, 1.27, 550], ["마지막 신호", 4, .965, 1.36, 800]];
+import { PLACES, STAKE, FEE } from "./garage.js?v=1227";
+import { Arms } from "./arms.js?v=1227";
+export const FOES = [["새벽배송", 1, .77, .90, 200], ["은빛여우", 0, .85, 1.05, 300], ["유리구두", 2, .89, 1.15, 400], ["테헤란 유령", 3, .935, 1.27, 550], ["마지막 신호", 4, .965, 1.36, 800]];
 const LINES = [["배송 끝났는데, 한 바퀴 뛸래?", "먼저 갑니다. 수고하세요!", "어, 벌써 왔어?", "오늘 물량이 이 정도야.", "졌네. 다음 배송지나 가야겠다."], ["이 시간에 나온 걸 보니 심심했구나.", "꼬리만 보고 따라와.", "제법인데?", "여우를 쫓는 건 백 년은 일러.", "꼬리를 밟힐 줄이야."], ["열두 시 넘었어. 돌아갈 생각 없지?", "깨지기 싫으면 비켜.", "흠집 내지 마!", "신발값은 네가 내는 거야.", "유리가 먼저 깨졌네."], ["테헤란로는 밤에 내 거다.", "안 보이지? 그래서 유령이야.", "내가 보인다고?", "헛것을 쫓았구나.", "처음이야. 나를 잡은 사람은."], ["초록불은 한 번뿐이다.", "이미 늦었어.", "그래, 이래야 재미있지.", "신호는 끝났다.", "이제 이 거리는 네 거다."]];
 const COLORS = [[.05, .55, .38], [.16, .03, .42], [.62, .02, .16], [.28, .62, .02], [.012, .012, .016]], GLOW = [[.1, 1, .7], [.55, .15, 1], [1, .08, .35], [.5, 1, .1], [1, .03, .05]];
 const HEAT_PAY = 15, HEAT_MAX = 5, NEAR = 13, AWAY = 150, FAR = 320, AWAY_T = 4, SLOW = 14, GATE_R = 18, GATE_V = 17, GATE_COP = 60, LAST = 25, START = 2.05, ORBIT = 4.8, GOLD = 80;
@@ -20,11 +20,11 @@ export class Night {
   }
   mark() { return this.x.S.sky === 2 ? .9 : 1 }
   foeV(c) { // 라이벌이 낼 빠르기
-    if (c.stun > 0) return c.v;
+    if (c.stun > 0 || c.flat > 0) return c.v;
     const { me, T } = this.x, g = this.gap, top = T().at(T().speed, c.s + c.v * .12) * this.mark(); if (this.state === 0) return Math.min(top, clamp(22 + .14 * g, 4, 19)); if (this.state === 1) return Math.min(top, clamp(me.v + (g > -12 ? 3 : -3), 9, 33)); if (this.state === 3) return Math.min(top, this.won ? 9 : 30);
-    const n = Math.min(4, this.rung), ease = clamp(1 + .0015 * g, .78 + .02 * n, 1.05), far = 25 + 14 * n, cap = g < -far ? Math.max(13, me.v + 1.5 - .14 * (-g - far)) : 999; return Math.min(top * c.skill * ease * K_FOE, cap)
+    const n = Math.min(4, this.rung), ease = clamp(1 + .0015 * g, .78 + .02 * n, 1.05), far = 25 + 14 * n, cap = g < -far ? Math.max(13, me.v + 1.5 - .14 * (-g - far)) : 999; return Math.min(top * c.skill * ease * K_FOE, cap) * (c.blind > 0 ? .84 : 1)
   }
-  copV(c) { if (c.stun > 0) return c.v; const { me, T } = this.x, g = this.copGap, top = T().at(T().speed, c.s + c.v * .12) * this.mark(); return Math.min(top * (.94 + .02 * this.heat) * K_COP + (g > 45 ? 1.5 + .5 * this.heat : 0), Math.max(0, me.v + clamp(.3 * (g - 7.5), -6, 14))) }
+  copV(c) { if (c.stun > 0 || c.flat > 0) return c.v; if (c.blind > 0) return Math.min(c.v, this.x.me.v * .8); const { me, T } = this.x, g = this.copGap, top = T().at(T().speed, c.s + c.v * .12) * this.mark(); return Math.min(top * (.90 + .04 * this.heat) * K_COP + (g > 45 ? 1.5 + .5 * this.heat : 0), Math.max(0, me.v + clamp(.3 * (g - 7.5), -6, 14))) }
   reward() { const g = this.x.g, b = FOES[this.r][4] + 200 * Math.floor(this.rung / 5), s = b + Math.floor(b * Math.min(this.streak, 5) / 10) + Math.floor(b * HEAT_PAY * this.heat / 100); return Math.floor(s * (100 + 10 * g.taken(this.x.map()) + (this.themed(0) ? 50 : 0) + (this.themed(4) ? 100 : 0) + (this.staked ? 200 : 0)) / 100) }
   near() { return this.gap > -80 && this.gap < 40 }
   canStake() { const g = this.x.g; return g.d.fame >= STAKE && [0, 1, 2, 3, 4].filter(c => !g.locked(c)).length > 1 }
@@ -64,7 +64,7 @@ export class Night {
   // ---------- 경찰 ----------
   chase(dt) {
     const { S, me, G, g, T, spawn, say } = this.x, d = g.d; if (!this.cop) { if (this.heat > 0 && !this.noCop && (this.state === 0 || this.state === 2) && (this.copT -= dt * (this.themed(2) ? 2 : 1)) <= 0) { const s = me.s - 55 / 3, c = spawn(1, s, T().at(T().off, s)); Object.assign(c, { v: Math.min(45, me.v), lane: 0, cop: 1, chase: 1, paint: [.72, .73, .75], pow: 1.2 + .1 * this.heat, skill: 1, name: "순찰차" }); c.plan = () => this.copV(c); this.cop = c; S.foes = [this.foe, c]; this.nab = this.away = 0; this.copGap = 55; this.name = "순찰차"; this.talk = this.heat > 2 ? "거기 서! 더는 봐주지 않는다!" : "앞차, 오른쪽으로 세우세요!"; this.talkT = 4 } return }
-    const c = this.cop, q = this.copGap = (me.s - c.s) * 3, dist = Math.hypot(me.x - c.x, me.y - c.y); G.siren(clamp(1.15 - dist / 170, .05, 1)); if (this.show) return; if (dist < NEAR) this.nab += dt * (me.v < SLOW ? 30 : 7 + this.heat) * K_NAB; else this.nab = Math.max(0, this.nab - 12 * dt); this.away = Math.abs(q) > AWAY ? this.away + dt : 0;
+    const c = this.cop, q = this.copGap = (me.s - c.s) * 3, dist = Math.hypot(me.x - c.x, me.y - c.y); G.siren(clamp(1.15 - dist / 170, .05, 1)); if (this.show) return; if (dist < NEAR && !(c.blind > 0)) this.nab += dt * (me.v < SLOW ? 30 : 7 + this.heat) * K_NAB; else this.nab = Math.max(0, this.nab - 12 * dt); this.away = Math.abs(q) > AWAY ? this.away + dt : 0;
     if (this.nab >= 100) { this.sum = d.bag; d.bag = 0; this.heat = 0; this.streak = 0; this.staked = false; this.sendOff(); G.beep(160, .7, .22); say("검거!", this.sum ? `가방 ${this.sum}만원을 빼앗겼다` : "다음에는 더 멀리 달아나라", 4); this.x.kick(.6); if (this.state === 1 || this.state === 2) { this.draft = false; this.next(55) } g.save() }
     else if (this.away > AWAY_T || Math.abs(q) > FAR) { this.sum = Math.floor(d.bag * (this.themed(2) ? 3 : 1) / 10); d.bag += this.sum; this.copT = 45 - 4 * this.heat; this.sendOff(); G.fanfare(); say("따돌렸다!", this.sum ? `가방 +${this.sum}만원` : "", 3); this.quest(3); g.save() }
   }

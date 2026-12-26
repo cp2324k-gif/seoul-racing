@@ -9,6 +9,9 @@ export class Sound {
   slide(a, b, l, v, type = "sawtooth") { const c = this.c; if (!c) return; const o = c.createOscillator(), g = c.createGain(), t = c.currentTime; o.type = type; o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + l); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + l); o.connect(g); g.connect(this.out); o.start(t); o.stop(t + l + .02) }
   zap() { this.slide(2600, 70, .42, .16); this.slide(3900, 180, .2, .08, "square"); this.pop(.5, 3200, .16); this.pop(.4, 90, .4) }
   guard(hit) { if (hit) { this.slide(700, 2100, .3, .14, "triangle"); this.pop(.35, 1800, .2) } else this.slide(260, 880, .22, .13, "triangle") }
+  spike() { [0, 55, 100, 150].forEach((t, i) => setTimeout(() => { this.beep(2300 - 260 * i, .07, .07); this.pop(.3, 2600, .05) }, t)) }
+  burst() { this.pop(.9, 1500, .13); this.pop(.8, 160, .3); this.slide(190, 60, .7, .12, "square") }
+  smoke() { const c = this.c; if (!c) return; const s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime; s.buffer = this.nb; s.loop = true; b.type = "bandpass"; b.frequency.setValueAtTime(2600, t); b.frequency.exponentialRampToValueAtTime(700, t + 1.4); b.Q.value = .6; g.gain.setValueAtTime(.001, t); g.gain.linearRampToValueAtTime(.3, t + .05); g.gain.exponentialRampToValueAtTime(.001, t + 1.5); s.connect(b); b.connect(g); g.connect(this.out); s.start(t, Math.random()); s.stop(t + 1.55) }
   hit(p) { this.pop(Math.min(.9, .25 + p), 700, .22); this.pop(Math.min(.8, .3 + p), 130, .35) }
   // 밤의 음악: 셈으로 만든 북과 저음. 대결이면 빨라진다
   music(m) { if (this.tune === m) return; this.tune = m; this.at = 0; this.stepN = 0; if (this.c && !this.mg) { const g = this.mg = this.c.createGain(); g.gain.value = .5; g.connect(this.out) } }
